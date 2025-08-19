@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Baby Tan Tan 💖</title>
+<style>
+  /* --- Simple, mobile-friendly style --- */
+  :root{
+    --bg1:#fff6fb;
+    --bg2:#ffe6ef;
+    --accent1:#ff2a85;
+    --accent2:#ff7ab3;
+    --text:#1a0b12;
+  }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; -webkit-font-smoothing:antialiased;}
+  body{
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(160deg,var(--bg1),var(--bg2));
+    padding:20px;
+    -webkit-user-select:none; user-select:none;
+  }
+
+  .card{
+    width:min(96vw,720px);
+    max-width:96vw;
+    border-radius:16px;
+    padding:18px 18px 26px;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 10px 30px rgba(255,90,140,0.08);
+    text-align:center;
+  }
+
+  h1{
+    margin:0;
+    font-size:clamp(28px,8vw,48px);
+    line-height:1;
+    font-weight:900;
+    background: linear-gradient(90deg,var(--accent2),var(--accent1));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    display:inline-block;
+  }
+
+  .subtitle{
+    margin-top:10px;
+    font-weight:700;
+    color: #ff4f93;
+    min-height:26px;
+    font-size:clamp(14px,3.6vw,18px);
+  }
+
+  .forgive{
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .q{
+    padding:8px 12px;
+    border-radius:12px;
+    background: rgba(0,0,0,0.04);
+    color:var(--text);
+    font-weight:800;
+    font-size:15px;
+    pointer-events:none;
+  }
+
+  .btn{
+    min-width:100px;
+    padding:10px 14px;
+    border-radius:12px;
+    border:0;
+    font-weight:900;
+    cursor:pointer;
+    font-size:15px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.10);
+  }
+  .btn.yes{ background: linear-gradient(90deg,var(--accent1),var(--accent2)); color:white; }
+  .btn.no{ background: #3b2b33; color:white; border:1px solid rgba(255,255,255,0.06); }
+
+  .fallback{
+    margin-top:14px;
+    display:none;
+    font-weight:800;
+    color:#6b2740;
+    font-size:15px;
+  }
+  .try{
+    margin-top:10px;
+    padding:8px 12px;
+    border-radius:12px;
+    background: rgba(255,255,255,0.95);
+    border:1px solid rgba(0,0,0,0.04);
+    cursor:pointer;
+    font-weight:800;
+  }
+
+  .final{
+    margin-top:16px;
+    display:none;
+    font-weight:900;
+    font-size:18px;
+    color:#222;
+  }
+
+  /* heart element */
+  .heart{
+    position:fixed;
+    width:36px; height:36px;
+    pointer-events:none;
+    transform-origin:center center;
+    will-change: transform, opacity, top, left;
+    z-index:1000;
+    animation: rise 1200ms cubic-bezier(.2,.9,.2,1) forwards;
+  }
+  .heart svg{ width:100%; height:100%; display:block; }
+
+  @keyframes rise{
+    0% { transform: translateY(0) scale(0.9); opacity:1; filter: blur(0px); }
+    60% { transform: translateY(-56px) scale(1.07); opacity:0.95; }
+    100% { transform: translateY(-140px) scale(1.06); opacity:0; filter: blur(2px); }
+  }
+
+  /* responsive */
+  @media (prefers-reduced-motion:reduce){
+    .heart{ animation:none; opacity:1; transform:translateY(-40px); }
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-label="Message for Tanya">
+    <h1 id="headline">My Baby Tan Tan 💖</h1>
+    <div class="subtitle" id="subtitle" aria-live="polite"></div>
+
+    <div class="forgive" id="bar" aria-live="polite">
+      <div class="q">Do you forgive me?</div>
+      <button class="btn yes" id="yes">Yes</button>
+      <button class="btn no" id="no">No</button>
+    </div>
+
+    <div class="fallback" id="fallback">
+      This dihh gon make you forgive me 😉
+      <div><button class="try" id="tryAgain">Try again</button></div>
+    </div>
+
+    <div class="final" id="final">Then see you at your place</div>
+  </div>
+
+<script>
+/* Simple, reliable logic + small heart burst generator.
+   No external libs. Mobile-friendly.
+*/
+
+// typed subtitle
+const subtitleText = "I said I would make it up to you...";
+const subtitleEl = document.getElementById('subtitle');
+let idx = 0;
+function typeChar(){
+  idx++;
+  subtitleEl.textContent = subtitleText.slice(0, idx);
+  if(idx < subtitleText.length) setTimeout(typeChar, 45 + Math.random()*40);
+}
+setTimeout(typeChar, 350);
+
+// elements
+const yesBtn = document.getElementById('yes');
+const noBtn = document.getElementById('no');
+const bar = document.getElementById('bar');
+const fallback = document.getElementById('fallback');
+const tryBtn = document.getElementById('tryAgain');
+const finalMsg = document.getElementById('final');
+const headline = document.getElementById('headline');
+
+// heart burst: create N hearts at x,y; limited to avoid lag
+function burstHearts(x, y, count = 10){
+  const maxActive = 30;
+  const existing = document.querySelectorAll('.heart').length;
+  const allowed = Math.max(0, Math.min(count, maxActive - existing));
+  for(let i=0;i<allowed;i++){
+    createHeart(x + (Math.random()-0.5)*40, y + (Math.random()-0.5)*10, 0.7 + Math.random()*0.6);
+  }
+}
+function createHeart(left, top, scale=1){
+  const el = document.createElement('div');
+  el.className = 'heart';
+  el.style.left = (left - 18) + 'px';
+  el.style.top = (top - 18) + 'px';
+  el.style.transform = `scale(${scale})`;
+  el.innerHTML = `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path fill="#ff2a85" d="M16 28s-12-7.4-12-14.4S8 2 16 8c8-6 12 5.6 12 5.6S28 24.6 16 28z"/>
+  </svg>`;
+  document.body.appendChild(el);
+  // remove after animation
+  el.addEventListener('animationend', ()=> el.remove(), {once:true});
+  // safety remove after 2s in case animationend missing
+  setTimeout(()=> el.remove(), 2000);
+}
+
+// Accept flow
+function accept(){
+  // hide bar and fallback, show final message
+  bar.style.display = 'none';
+  fallback.style.display = 'none';
+  finalMsg.style.display = 'block';
+  // small burst centered on headline
+  const r = headline.getBoundingClientRect();
+  burstHearts(r.left + r.width/2, r.top + r.height/2, 16);
+}
+
+// No / fallback flow
+function showFallback(){
+  // fade small buttons visually (keep layout stable)
+  yesBtn.disabled = true; noBtn.disabled = true;
+  yesBtn.style.transition = 'opacity .22s ease, transform .22s ease';
+  noBtn.style.transition = 'opacity .22s ease, transform .22s ease';
+  yesBtn.style.opacity = '0.2'; yesBtn.style.transform = 'translateY(4px) scale(.985)';
+  noBtn.style.opacity = '0.2'; noBtn.style.transform = 'translateY(4px) scale(.985)';
+  fallback.style.display = 'block';
+  // gentle heart to show tenderness
+  const r = headline.getBoundingClientRect();
+  burstHearts(r.left + r.width/2 + (Math.random()-0.5)*20, r.top + r.height/2, 6);
+}
+
+// restore bar (try again)
+function restore(){
+  fallback.style.display = 'none';
+  yesBtn.disabled = false; noBtn.disabled = false;
+  yesBtn.style.opacity = '1'; yesBtn.style.transform = 'translateY(0) scale(1)';
+  noBtn.style.opacity = '1'; noBtn.style.transform = 'translateY(0) scale(1)';
+}
+
+// wire
+yesBtn.addEventListener('click', accept);
+noBtn.addEventListener('click', showFallback);
+tryBtn.addEventListener('click', restore);
+
+// allow tapping title to get a sweet small burst
+headline.addEventListener('click', (e) => {
+  const r = headline.getBoundingClientRect();
+  burstHearts(r.left + r.width/2 + (Math.random()-0.5)*40, r.top + r.height/2, 8);
+});
+
+// small tap anywhere also spawns a few hearts (optional, unobtrusive)
+document.body.addEventListener('pointerdown', (e) => {
+  // ignore clicks on UI controls
+  if(e.target.closest('button')) return;
+  burstHearts(e.clientX, e.clientY, 6);
+});
+</script>
+</body>
+</html>
